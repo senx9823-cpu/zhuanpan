@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>全城粉丝专属回馈</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #F0F5FA;
+            color: #304050;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== 动态背景 ===== */
+        .bg-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(ellipse at 30% 20%, rgba(100,160,220,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(80,140,200,0.08) 0%, transparent 40%),
+                radial-gradient(ellipse at 50% 90%, rgba(212,168,83,0.05) 0%, transparent 30%),
+                radial-gradient(ellipse at 20% 80%, rgba(150,190,235,0.1) 0%, transparent 35%);
+        }
+
+        /* 浮动金色粒子 */
+        .particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #6AA0D8;
+        }
+        .particle.blue { background: #96BEEB; }
+            border-radius: 50%;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translateY(100vh) scale(0); }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.3; }
+            100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+        }
+
+        /* 光晕呼吸 */
+        .glow-pulse {
+            position: fixed; pointer-events: none; z-index: 0;
+            border-radius: 50%;
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+        .glow-1 { width: 300px; height: 300px; top: -50px; left: -80px; background: radial-gradient(circle, rgba(100,160,220,0.18), transparent 70%); }
+        .glow-2 { width: 250px; height: 250px; top: 30%; right: -60px; background: radial-gradient(circle, rgba(150,190,235,0.15), transparent 70%); animation-delay: 1.5s; }
+        .glow-3 { width: 350px; height: 350px; bottom: 10%; left: -100px; background: radial-gradient(circle, rgba(212,168,83,0.06), transparent 70%); animation-delay: 3s; }
+        .glow-4 { width: 280px; height: 280px; top: 40%; left: -80px; background: radial-gradient(circle, rgba(100,160,220,0.15), transparent 70%); animation-delay: 2s; }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            max-width: 480px; margin: 0 auto;
+            position: relative; z-index: 1; padding-bottom: 40px;
+        }
+
+        /* ===== 举报 ===== */
+        .report-btn {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(255,255,255,0.6); border: 1px solid rgba(100,160,220,0.3);
+            color: #5088B8; padding: 4px 12px; border-radius: 4px;
+            font-size: 12px; cursor: pointer; z-index: 10;
+        }
+
+        /* ===== 标题区 ===== */
+        .header {
+            text-align: center; padding: 25px 20px 18px; position: relative;
+        }
+
+        /* 顶部装饰线 */
+        .header::before {
+            content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 200px; height: 3px;
+            background: linear-gradient(90deg, transparent, #6AA0D8, transparent);
+            animation: shimmerLine 3s ease-in-out infinite;
+        }
+        @keyframes shimmerLine {
+            0%, 100% { opacity: 0.4; width: 150px; }
+            50% { opacity: 1; width: 250px; }
+        }
+
+        .main-title {
+            font-size: 26px; font-weight: 900;
+            background: linear-gradient(135deg, #4A90D8, #D4A853, #6AB0E8, #D4A853);
+            background-size: 300% 300%;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: goldShift 4s ease infinite;
+            line-height: 1.5; margin-bottom: 12px; letter-spacing: 2px;
+            filter: drop-shadow(0 2px 8px rgba(74,144,216,0.4));
+        }
+        @keyframes goldShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .sub-title {
+            font-size: 14px; color: #607080;
+            line-height: 1.8; animation: fadeIn 1s ease 0.5s both;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== 中奖播报 ===== */
+        .winner-ticker {
+            background: linear-gradient(90deg, transparent, rgba(100,160,220,0.12), transparent);
+            border-top: 1px solid rgba(100,160,220,0.2);
+            border-bottom: 1px solid rgba(100,160,220,0.2);
+            padding: 10px 0; overflow: hidden; margin: 15px 0;
+        }
+        .ticker-content {
+            display: flex; white-space: nowrap;
+            animation: scroll 18s linear infinite;
+        }
+        .ticker-item {
+            display: inline-flex; align-items: center;
+            padding: 0 22px; font-size: 13px; color: #607080;
+        }
+        .ticker-star { color: #6AA0D8; margin-right: 6px; }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ===== 表单 ===== */
+        .form-section {
+            padding: 15px 30px;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .form-section.hidden { opacity: 0; height: 0; padding: 0; overflow: hidden; }
+
+        .step-title {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-size: 16px; font-weight: bold; color: #4080B8;
+            margin-bottom: 18px;
+        }
+        .finger-icon { font-size: 22px; animation: pointDown 1.5s ease-in-out infinite; }
+        @keyframes pointDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+
+        .input-group { margin-bottom: 14px; }
+        .input-field {
+            width: 100%; padding: 15px 16px;
+            border: 1px solid rgba(100,160,220,0.25); border-radius: 10px;
+            background: rgba(255,255,255,0.96); color: #304050;
+            font-size: 15px; outline: none; transition: all 0.3s;
+        }
+        .input-field:focus {
+            border-color: #5A9AD0;
+            box-shadow: 0 0 15px rgba(100,160,220,0.2);
+        }
+        .input-field::placeholder { color: #999; }
+
+        .verify-group { display: flex; gap: 10px; }
+        .verify-group .input-field { flex: 1; }
+
+        .send-code-btn {
+            padding: 15px 16px;
+            background: linear-gradient(135deg, #6AA0D8, #4A90D8);
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 14px; font-weight: bold; cursor: pointer;
+            white-space: nowrap; box-shadow: 0 4px 15px rgba(74,144,216,0.3);
+            transition: all 0.3s;
+        }
+        .send-code-btn:active { transform: scale(0.97); }
+        .send-code-btn:disabled { background: #666; cursor: not-allowed; box-shadow: none; }
+
+        .agreement {
+            display: flex; align-items: flex-start; gap: 8px;
+            margin: 14px 0; font-size: 12px; color: #999; line-height: 1.6;
+        }
+        .agreement input[type="checkbox"] { width: 18px; height: 18px; accent-color: #5A9AD0; margin-top: 1px; }
+        .agreement a { color: #5A9AD0; text-decoration: none; border-bottom: 1px dashed rgba(74,144,216,0.4); }
+
+        .submit-btn {
+            width: 100%; padding: 17px;
+            background: linear-gradient(90deg, #4A88C8, #5A9AD0, #6AB0E8, #5A9AD0, #4A88C8);
+            background-size: 200% 100%; animation: shimmer 2.5s linear infinite;
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 18px; font-weight: 900; cursor: pointer; margin-top: 12px;
+            box-shadow: 0 6px 25px rgba(74,144,216,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+            letter-spacing: 3px; transition: transform 0.2s;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .submit-btn:active { transform: scale(0.98); }
+
+        /* ===== 转盘区域 ===== */
+        .wheel-section {
+            display: none; padding: 15px 20px;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .wheel-section.visible { display: block; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wheel-step-title {
+            text-align: center; font-size: 17px; font-weight: bold;
+            color: #4080B8; margin-bottom: 20px;
+            animation: bounceIn 0.8s ease;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .wheel-wrapper {
+            position: relative; width: 380px; height: 410px; margin: 0 auto;
+        }
+
+        /* 转盘Canvas */
+        #wheelCanvas {
+            position: absolute; top: 30px; left: 0;
+            width: 380px; height: 380px;
+            transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        /* 外圈灯泡装饰 */
+        .wheel-lights {
+            position: absolute; top: 30px; left: 0; width: 380px; height: 380px;
+            border-radius: 50%; z-index: 5; pointer-events: none;
+        }
+        .bulb {
+            position: absolute; width: 10px; height: 10px; border-radius: 50%;
+            background: #6AA0D8; box-shadow: 0 0 6px #6AA0D8, 0 0 12px rgba(106,160,216,0.5);
+        }
+        .bulb.off { background: #90B8D8; box-shadow: none; }
+
+        /* 指针 */
+        .wheel-pointer {
+            position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+            z-index: 20; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
+        }
+        .wheel-pointer svg { width: 36px; height: 40px; }
+
+        /* 中心按钮 */
+        .wheel-center {
+            position: absolute; top: calc(30px + 190px - 45px); left: calc(190px - 45px);
+            width: 90px; height: 90px;
+            background: linear-gradient(145deg, #6AB0E8, #4A90D8, #3A80C8);
+            border-radius: 50%; z-index: 15;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 900; color: #fff;
+            cursor: pointer; border: 4px solid #A0D0F0;
+            box-shadow: 0 0 30px rgba(74,144,216,0.4), 0 5px 15px rgba(0,0,0,0.2), inset 0 2px 5px rgba(255,255,255,0.3);
+            transition: all 0.3s; line-height: 1.2;
+            animation: pulseBtn 2s ease-in-out infinite;
+        }
+        @keyframes pulseBtn {
+            0%, 100% { box-shadow: 0 0 20px rgba(74,144,216,0.4), 0 5px 15px rgba(0,0,0,0.2); }
+            50% { box-shadow: 0 0 40px rgba(74,144,216,0.7), 0 5px 15px rgba(0,0,0,0.2), 0 0 60px rgba(106,176,232,0.25); }
+        }
+        .wheel-center:active { transform: scale(0.95); }
+        .wheel-center.disabled { opacity: 0.6; pointer-events: none; animation: none; }
+
+        /* ===== 奖品预览 ===== */
+        .prize-preview { padding: 25px 20px; }
+        .section-title {
+            text-align: center; font-size: 18px; font-weight: bold;
+            color: #4080B8; margin-bottom: 22px; letter-spacing: 2px;
+            position: relative;
+        }
+        .section-title::after {
+            content: ''; display: block; width: 80px; height: 2px;
+            background: linear-gradient(90deg, transparent, #6AA0D8, transparent);
+            margin: 10px auto 0;
+        }
+
+        .prize-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .prize-card {
+            background: linear-gradient(145deg, rgba(100,160,220,0.08), rgba(240,248,255,0.9));
+            border: 1px solid rgba(100,160,220,0.2); border-radius: 14px;
+            padding: 18px 12px; text-align: center; transition: all 0.4s;
+            position: relative; overflow: hidden;
+        }
+        .prize-card::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100,160,220,0.1), transparent);
+            transition: left 0.6s;
+        }
+        .prize-card:hover::before { left: 100%; }
+        .prize-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(100,160,220,0.18);
+            border-color: rgba(100,160,220,0.4);
+        }
+
+        .prize-img {
+            width: 85px; height: 85px; margin: 0 auto 10px;
+            background: rgba(255,255,255,0.5); border-radius: 12px;
+            overflow: hidden; border: 1px solid rgba(100,160,220,0.15);
+        }
+        .prize-img img { width: 100%; height: 100%; object-fit: cover; }
+        .prize-name { font-size: 14px; font-weight: bold; color: #304860; margin-bottom: 4px; }
+        .prize-desc { font-size: 11px; color: #888; }
+
+        /* ===== 奖项设置 ===== */
+        .prize-list { padding: 25px 20px; }
+        .prize-list-item {
+            background: linear-gradient(145deg, rgba(100,160,220,0.06), rgba(240,248,255,0.7));
+            border: 1px solid rgba(100,160,220,0.15); border-radius: 12px;
+            padding: 16px; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 12px;
+            transition: all 0.3s;
+        }
+        .prize-list-item:hover {
+            border-color: rgba(100,160,220,0.35);
+            background: linear-gradient(145deg, rgba(100,160,220,0.12), rgba(240,248,255,0.85));
+            transform: translateX(5px);
+        }
+        .prize-thumb {
+            width: 65px; height: 65px; border-radius: 10px; overflow: hidden;
+            flex-shrink: 0; border: 1px solid rgba(100,160,220,0.15);
+        }
+        .prize-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .prize-level {
+            width: 50px; height: 50px;
+            background: linear-gradient(145deg, #6AA0D8, #4A90D8);
+            border-radius: 50%; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 10px; font-weight: bold; color: #fff;
+            flex-shrink: 0; box-shadow: 0 4px 12px rgba(74,144,216,0.25); line-height: 1.2;
+        }
+        .prize-info h4 { font-size: 14px; color: #304860; margin-bottom: 4px; }
+        .prize-info p { font-size: 11px; color: #888; line-height: 1.5; }
+
+        /* ===== 弹窗 ===== */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(40,55,70,0.7);
+            z-index: 1000; align-items: center; justify-content: center;
+            padding: 20px; backdrop-filter: blur(8px);
+        }
+        .modal-overlay.visible { display: flex; }
+        .modal-content {
+            background: linear-gradient(145deg, #F0F5FA, #E0ECF5);
+            border: 2px solid #6AA0D8; border-radius: 20px;
+            padding: 30px 25px; text-align: center; max-width: 320px; width: 100%;
+            animation: modalPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 60px rgba(74,144,216,0.25);
+        }
+        @keyframes modalPop {
+            0% { transform: scale(0.3) rotate(-5deg); opacity: 0; }
+            80% { transform: scale(1.05) rotate(1deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        .modal-img {
+            width: 130px; height: 130px; margin: 0 auto 15px;
+            border-radius: 14px; overflow: hidden;
+            border: 2px solid rgba(100,160,220,0.35);
+            box-shadow: 0 0 25px rgba(74,144,216,0.15);
+            display: none;
+        }
+        .modal-img img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-icon { font-size: 60px; margin-bottom: 12px; }
+        .modal-title { font-size: 22px; font-weight: bold; color: #3080C0; margin-bottom: 10px; }
+        .modal-text { font-size: 14px; color: #506078; margin-bottom: 22px; line-height: 1.7; }
+        .modal-btn {
+            padding: 13px 40px;
+            background: linear-gradient(135deg, #6AA0D8, #4A90D8);
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(74,144,216,0.3);
+        }
+        .modal-btn:active { transform: scale(0.95); }
+
+        /* ===== 礼花效果 ===== */
+        .confetti-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 999; overflow: hidden;
+        }
+        .confetti {
+            position: absolute; width: 8px; height: 8px;
+            opacity: 0;
+        }
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+        }
+
+        /* ===== 底部 ===== */
+        .footer { text-align: center; padding: 25px 20px; }
+        .footer-btn {
+            display: inline-block; padding: 10px 30px;
+            background: transparent; border: 1px solid rgba(100,160,220,0.35);
+            border-radius: 25px; color: #4080B8; font-size: 13px;
+            cursor: pointer; transition: all 0.3s; margin-top: 10px;
+        }
+        .footer-btn:hover { background: rgba(100,160,220,0.08); border-color: #6AA0D8; }
+        .footer-text { font-size: 11px; color: #999; margin-top: 18px; line-height: 1.8; }
+
+        /* ===== 顶部活动横幅 ===== */
+        .activity-banner {
+            position: relative;
+            width: 100%;
+            min-height: auto;
+            background: url('图片_20260610140524_1329_9.jpg') center top / cover no-repeat;
+            padding: 0;
+            overflow: hidden;
+        }
+        .activity-banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        @media (max-width: 380px) {
+            .main-title { font-size: 22px; }
+            .wheel-wrapper { width: 330px; height: 360px; }
+            #wheelCanvas { width: 330px; height: 330px; top: 30px; }
+            .wheel-center { top: calc(30px + 165px - 42px); left: calc(165px - 42px); width: 84px; height: 84px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 动态背景层 -->
+    <div class="bg-layer"></div>
+    <div class="particles" id="particles"></div>
+    <div class="glow-pulse glow-1"></div>
+    <div class="glow-pulse glow-2"></div>
+    <div class="glow-pulse glow-3"></div>
+    <div class="glow-pulse glow-4"></div>
+
+    <button class="report-btn">举报</button>
+
+    <div class="container">
+        <!-- 顶部活动横幅 -->
+        <div class="activity-banner">
+            <img src="图片_20260610140524_1329_9.jpg" alt="活动封面">
+        </div>
+
+        <!-- 标题 -->
+        <div class="header">
+            <h1 class="main-title">全城粉丝专属回馈<br>电动车免费送！</h1>
+            <p class="sub-title">参与活动，即有机会获得豪华电动车一台<br>名额有限，先到先得</p>
+        </div>
+
+        <!-- 中奖播报 -->
+        <div class="winner-ticker">
+            <div class="ticker-content" id="ticker">
+                <div class="ticker-item"><span class="ticker-star">★</span>138****1234 抽中米黄色露娜</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>159****5678 抽中华为手机</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>186****9012 抽中蓝牙耳机</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>177****3456 抽中话费100元</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>150****7890 抽中快币1000</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>139****2468 抽中Q17电动车</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>158****1357 抽中运动相机</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>135****9876 抽中5000京豆</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>138****1234 抽中智能风扇</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>187****5678 抽中爱玛露娜</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>159****9012 抽中华为手机</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>166****3456 抽中小牛电动</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>150****7890 抽中快币1000</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>139****2468 抽中米黄色露娜</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>158****1357 抽中拍立得</div>
+                <div class="ticker-item"><span class="ticker-star">★</span>135****9876 抽中5000京豆</div>
+            </div>
+        </div>
+
+        <!-- 表单 -->
+        <div class="form-section" id="formSection">
+            <div class="step-title">
+                <span class="finger-icon">☞</span>
+                <span>第1步：输入手机号参与抽奖</span>
+            </div>
+            <div class="input-group">
+                <input type="tel" class="input-field" id="phoneInput" placeholder="请输入手机号参与活动" maxlength="11">
+            </div>
+            <div class="input-group verify-group">
+                <input type="text" class="input-field" id="codeInput" placeholder="请输入验证码" maxlength="6">
+                <button class="send-code-btn" id="sendCodeBtn" onclick="sendCode()">发送验证码</button>
+            </div>
+            <div class="agreement">
+                <input type="checkbox" id="agreeCheck">
+                <label for="agreeCheck">我已阅读并同意<a href="#">《活动规则》</a>和<a href="#">《隐私协议》</a></label>
+            </div>
+            <button class="submit-btn" onclick="submitPhone()">立即参与</button>
+        </div>
+
+        <!-- 转盘 -->
+        <div class="wheel-section" id="wheelSection">
+            <div class="wheel-step-title">🎁 第2步：点击转盘抽取大奖</div>
+            <div class="wheel-wrapper">
+                <!-- 指针 -->
+                <div class="wheel-pointer">
+                    <svg viewBox="0 0 40 44" fill="none">
+                        <circle cx="20" cy="8" r="7" fill="#FFD700" stroke="#B8932F" stroke-width="1"/>
+                        <polygon points="8,14 32,14 20,42" fill="#FFD700" stroke="#B8932F" stroke-width="1"/>
+                    </svg>
+                </div>
+                <!-- Canvas转盘 -->
+                <canvas id="wheelCanvas" width="340" height="340"></canvas>
+                <!-- 外圈灯泡 -->
+                <div class="wheel-lights" id="wheelLights"></div>
+                <!-- 中心按钮 -->
+                <div class="wheel-center" id="wheelCenter" onclick="spinWheel()">
+                    <div>点击</div>
+                    <div>抽奖</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 奖品预览 -->
+        <div class="prize-preview">
+            <h3 class="section-title">查看详细奖项设置</h3>
+            <div class="prize-cards">
+                <div class="prize-card">
+                    <div class="prize-img"><img src="6月8日.png" alt="电动车"></div>
+                    <div class="prize-name">花园版电动车</div>
+                    <div class="prize-desc">雅迪/爱玛豪华款</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="800_800_86EF9BB1CF059110128A6F37AECB8C03mp.png" alt="华为手机"></div>
+                    <div class="prize-name">华为手机</div>
+                    <div class="prize-desc">旗舰影像系统</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="666592830956834816.jpg" alt="耳机"></div>
+                    <div class="prize-name">蓝牙耳机</div>
+                    <div class="prize-desc">降噪高品质</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="色.png" alt="相机"></div>
+                    <div class="prize-name">运动相机</div>
+                    <div class="prize-desc">高清专业拍摄</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="风扇.png" alt="风扇"></div>
+                    <div class="prize-name">智能风扇</div>
+                    <div class="prize-desc">静音舒适送风</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="屏幕截图 2026-06-10 220006.png" alt="拍立得"></div>
+                    <div class="prize-name">拍立得相机</div>
+                    <div class="prize-desc">即拍即得精彩</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="电动车.png" alt="Q17电动车"></div>
+                    <div class="prize-name">Q17电动车</div>
+                    <div class="prize-desc">时尚出行座驾</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="实打实打算.png" alt="爱玛露娜"></div>
+                    <div class="prize-name">爱玛露娜</div>
+                    <div class="prize-desc">花园版可爱风</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-img"><img src="小牛.png" alt="小牛电动"></div>
+                    <div class="prize-name">小牛电动</div>
+                    <div class="prize-desc">科技感新潮款</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 奖项设置 -->
+        <div class="prize-list">
+            <h3 class="section-title">奖项设置</h3>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="6月8日.png" alt="电动车"></div>
+                <div class="prize-level">特等<br>奖</div>
+                <div class="prize-info">
+                    <h4>雅迪/爱玛花园版豪华电动车</h4>
+                    <p>价值3999元，含定制花朵靠背、薄荷绿/米黄配色，续航80km</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="800_800_86EF9BB1CF059110128A6F37AECB8C03mp.png" alt="华为手机"></div>
+                <div class="prize-level">一等<br>奖</div>
+                <div class="prize-info">
+                    <h4>华为Pura系列手机</h4>
+                    <p>价值3999元，玫瑰金配色，搭载最新影像系统，旗舰性能</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="666592830956834816.jpg" alt="耳机"></div>
+                <div class="prize-level">二等<br>奖</div>
+                <div class="prize-info">
+                    <h4>mletubi蓝牙耳机</h4>
+                    <p>价值899元，白色时尚款，主动降噪，超长续航，音质出众</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="色.png" alt="相机"></div>
+                <div class="prize-level">幸运<br>奖</div>
+                <div class="prize-info">
+                    <h4>高清运动相机</h4>
+                    <p>价值999元，高清拍摄，专业影像品质，记录美好生活</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="电动车.png" alt="Q17电动车"></div>
+                <div class="prize-level">幸运<br>奖</div>
+                <div class="prize-info">
+                    <h4>Q17时尚电动车</h4>
+                    <p>价值2999元，时尚外观，续航持久，城市出行首选</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="实打实打算.png" alt="爱玛露娜"></div>
+                <div class="prize-level">幸运<br>奖</div>
+                <div class="prize-info">
+                    <h4>爱玛露娜花园版</h4>
+                    <p>价值3499元，米黄/粉色可选，花朵靠背，可爱治愈系</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="风扇.png" alt="风扇"></div>
+                <div class="prize-level">幸运<br>奖</div>
+                <div class="prize-info">
+                    <h4>智能静音风扇</h4>
+                    <p>价值399元，智能遥控，静音送风，夏凉必备</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-thumb"><img src="小牛.png" alt="小牛电动"></div>
+                <div class="prize-level">幸运<br>奖</div>
+                <div class="prize-info">
+                    <h4>小牛电动车</h4>
+                    <p>价值3999元，极简科技设计，智能互联，潮流之选</p>
+                </div>
+            </div>
+            <div class="prize-list-item">
+                <div class="prize-level">幸运<br>奖</div>
+                <div class="prize-info">
+                    <h4>话费/快币/京豆</h4>
+                    <p>100元话费、1000快币、5000京豆随机获得，即抽即到账</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 -->
+        <div class="footer">
+            <button class="footer-btn">奖项设置</button>
+            <p class="footer-text">本活动最终解释权归主办方所有<br>如有疑问请联系客服：400-xxx-xxxx</p>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <div class="modal-img" id="modalImg"></div>
+            <div class="modal-icon" id="modalIcon">🎉</div>
+            <div class="modal-title" id="modalTitle">恭喜中奖！</div>
+            <div class="modal-text" id="modalText">您抽中了豪华电动车一台！</div>
+            <button class="modal-btn" onclick="closeModal()">确定</button>
+        </div>
+    </div>
+
+    <!-- 礼花容器 -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        // ===== 奖品配置 =====
+        const prizes = [
+            { name: '电动车', label: '特等奖', icon: '🏆', img: '6月8日.png', desc: '恭喜获得雅迪/爱玛花园版豪华电动车一台！' },
+            { name: '华为手机', label: '一等奖', icon: '📱', img: '800_800_86EF9BB1CF059110128A6F37AECB8C03mp.png', desc: '恭喜获得华为Pura系列手机一台！' },
+            { name: '蓝牙耳机', label: '二等奖', icon: '🎧', img: '666592830956834816.jpg', desc: '恭喜获得mletubi蓝牙耳机一副！' },
+            { name: 'Q17电动车', label: '幸运奖', icon: '🛵', img: '电动车.png', desc: '恭喜获得Q17时尚电动车一台！' },
+            { name: '相机', label: '幸运奖', icon: '📷', img: '色.png', desc: '恭喜获得高清运动相机一台！' },
+            { name: '话费100元', label: '幸运奖', icon: '📞', img: '', desc: '恭喜获得100元话费充值！' },
+            { name: '爱玛露娜', label: '幸运奖', icon: '🌸', img: '实打实打算.png', desc: '恭喜获得爱玛露娜花园版一台！' },
+            { name: '快币1000', label: '幸运奖', icon: '🪙', img: '', desc: '恭喜获得1000快币，已到账！' },
+            { name: '风扇', label: '幸运奖', icon: '🌀', img: '风扇.png', desc: '恭喜获得智能静音风扇一台！' },
+            { name: '小牛电动', label: '幸运奖', icon: '🏍️', img: '小牛.png', desc: '恭喜获得小牛电动车一台！' },
+            { name: '谢谢参与', label: '', icon: '🌸', img: '', desc: '很遗憾，这次没有中奖，再试试吧！' },
+            { name: '再来一次', label: '', icon: '🔄', img: '', desc: '获得再抽一次的机会！' },
+            { name: '京豆5000', label: '幸运奖', icon: '🫘', img: '', desc: '恭喜获得5000京豆，已到账！' },
+            { name: '拍立得', label: '幸运奖', icon: '📸', img: '屏幕截图 2026-06-10 220006.png', desc: '恭喜获得拍立得相机一台！' },
+            { name: '谢谢参与', label: '', icon: '💐', img: '', desc: '很遗憾，这次没有中奖，再试试吧！' }
+        ];
+
+        // 奖品图片缓存
+        const prizeImages = {};
+        let imagesLoaded = 0;
+        let totalImagesToLoad = 0;
+
+        // 预加载图片
+        function preloadImages() {
+            prizes.forEach((p, i) => {
+                if (p.img) {
+                    totalImagesToLoad++;
+                    const img = new Image();
+                    img.onload = () => { imagesLoaded++; drawWheel(); };
+                    img.onerror = () => { imagesLoaded++; drawWheel(); };
+                    img.src = p.img;
+                    prizeImages[i] = img;
+                }
+            });
+        }
+
+        // ===== Canvas转盘绘制 =====
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        // DPI缩放，文字更清晰锐利
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = 380 * dpr;
+        canvas.height = 380 * dpr;
+        canvas.style.width = '380px';
+        canvas.style.height = '380px';
+        ctx.scale(dpr, dpr);
+        const CX = 190, CY = 190, R = 172;
+        const SECTOR = 24; // 360/15
+
+        // 3色方案：金、深棕、酒红
+        const sectorColors = [
+            // [渐变亮色, 渐变暗色, 文字色]
+            ['#F0D080', '#C4983A', '#3a2510'],  // 金
+            ['#3a2518', '#1e130c', '#FFD700'],  // 深棕
+            ['#6B2040', '#3D1230', '#FFE0B0'],  // 酒红
+        ];
+
+        function drawWheel() {
+            ctx.clearRect(0, 0, 380, 380);
+
+            // ===== 最外圈装饰金环 =====
+            ctx.beginPath();
+            ctx.arc(CX, CY, R + 14, 0, Math.PI * 2);
+            const ringGrad = ctx.createRadialGradient(CX, CY, R + 4, CX, CY, R + 16);
+            ringGrad.addColorStop(0, '#E8C060');
+            ringGrad.addColorStop(0.5, '#D4A030');
+            ringGrad.addColorStop(1, '#A07818');
+            ctx.strokeStyle = ringGrad;
+            ctx.lineWidth = 10;
+            ctx.stroke();
+
+            // 外圈金色珠点装饰
+            const dotCount = 30;
+            for (let i = 0; i < dotCount; i++) {
+                const angle = (i / dotCount) * Math.PI * 2;
+                const dx = CX + (R + 14) * Math.cos(angle);
+                const dy = CY + (R + 14) * Math.sin(angle);
+                ctx.beginPath();
+                ctx.arc(dx, dy, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = i % 2 === 0 ? '#FFE8A0' : '#B08020';
+                ctx.fill();
+            }
+
+            // 内圈金色细线
+            ctx.beginPath();
+            ctx.arc(CX, CY, R + 2, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,215,0,0.5)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // ===== 扇区绘制 =====
+            prizes.forEach((prize, i) => {
+                const startAngle = (i * SECTOR - 90) * Math.PI / 180;
+                const endAngle = ((i + 1) * SECTOR - 90) * Math.PI / 180;
+                const midAngle = (startAngle + endAngle) / 2;
+                const colorIdx = i % 3;
+                const colors = sectorColors[colorIdx];
+
+                // 扇区背景
+                ctx.beginPath();
+                ctx.moveTo(CX, CY);
+                ctx.arc(CX, CY, R, startAngle, endAngle);
+                ctx.closePath();
+
+                const grad = ctx.createRadialGradient(CX, CY, 30, CX, CY, R);
+                grad.addColorStop(0, colors[0]);
+                grad.addColorStop(0.5, colors[1]);
+                grad.addColorStop(1, colors[1]);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // 扇区分割线（金色细线）
+                ctx.beginPath();
+                ctx.moveTo(CX, CY);
+                ctx.lineTo(CX + R * Math.cos(startAngle), CY + R * Math.sin(startAngle));
+                ctx.strokeStyle = 'rgba(255,215,0,0.3)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // ===== 径向文字（沿半径方向）=====
+                ctx.save();
+                ctx.translate(CX, CY);
+                ctx.rotate(midAngle);
+
+                const textColor = colors[2];
+                // 描边色（与背景对比）
+                const strokeCol = colorIdx === 0 ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)';
+                const shadowCol = colorIdx === 0 ? 'rgba(0,0,0,0.35)' : 'rgba(255,200,50,0.3)';
+
+                // --- 绘制带描边的文字函数 ---
+                function drawStrokedText(text, x, y, fontSize) {
+                    ctx.font = `bold ${fontSize}px "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    // 描边
+                    ctx.strokeStyle = strokeCol;
+                    ctx.lineWidth = Math.max(3, fontSize * 0.25);
+                    ctx.lineJoin = 'round';
+                    ctx.strokeText(text, x, y);
+                    // 阴影填充
+                    ctx.shadowColor = shadowCol;
+                    ctx.shadowBlur = fontSize * 0.4;
+                    ctx.fillStyle = textColor;
+                    ctx.fillText(text, x, y);
+                    ctx.shadowBlur = 0;
+                }
+
+                // 奖品名称 — 自适应长度，位置外移
+                let nameSize = prize.name.length <= 3 ? 15 : prize.name.length <= 4 ? 13 : 11;
+                if (prize.name.includes('电动车') || prize.name.includes('露娜')) nameSize = 10;
+                drawStrokedText(prize.name, R * 0.50, 0, nameSize);
+
+                // ===== 图标/图片（最外层）=====
+                const iconR = R * 0.82;
+                const iconSize = 34;
+
+                if (prizeImages[i] && prizeImages[i].complete && prizeImages[i].naturalWidth > 0) {
+                    // 白色背景圆
+                    ctx.beginPath();
+                    ctx.arc(iconR, 0, iconSize / 2 + 2, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,215,0,0.6)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    // 裁剪绘制图片
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(iconR, 0, iconSize / 2, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.drawImage(prizeImages[i], iconR - iconSize / 2, -iconSize / 2, iconSize, iconSize);
+                    ctx.restore();
+                } else if (prize.icon) {
+                    ctx.font = '22px serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(prize.icon, iconR, 0);
+                }
+
+                ctx.restore();
+            });
+
+            // ===== 中心装饰圈 =====
+            // 外环发光
+            ctx.beginPath();
+            ctx.arc(CX, CY, 56, 0, Math.PI * 2);
+            const glowGrad = ctx.createRadialGradient(CX, CY, 44, CX, CY, 56);
+            glowGrad.addColorStop(0, 'rgba(255,215,0,0)');
+            glowGrad.addColorStop(1, 'rgba(255,215,0,0.2)');
+            ctx.fillStyle = glowGrad;
+            ctx.fill();
+
+            // 中心实心圆
+            ctx.beginPath();
+            ctx.arc(CX, CY, 50, 0, Math.PI * 2);
+            const centerGrad = ctx.createRadialGradient(CX - 8, CY - 8, 4, CX, CY, 50);
+            centerGrad.addColorStop(0, '#FFF5CC');
+            centerGrad.addColorStop(0.25, '#FFE060');
+            centerGrad.addColorStop(0.6, '#D4A853');
+            centerGrad.addColorStop(1, '#A07820');
+            ctx.fillStyle = centerGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#C4983A';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 中心高光
+            ctx.beginPath();
+            ctx.arc(CX - 14, CY - 14, 8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fill();
+
+            // 内环金色虚线
+            ctx.beginPath();
+            ctx.arc(CX, CY, 52, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,215,0,0.25)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // ===== 外圈灯泡 =====
+        function createBulbs() {
+            const container = document.getElementById('wheelLights');
+            const count = 24;
+            const bulbR = 186;
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+                const x = 190 + bulbR * Math.cos(angle) - 5;
+                const y = 190 + bulbR * Math.sin(angle) - 5;
+                const bulb = document.createElement('div');
+                bulb.className = 'bulb';
+                bulb.style.left = x + 'px';
+                bulb.style.top = y + 'px';
+                bulb.dataset.index = i;
+                container.appendChild(bulb);
+            }
+        }
+
+        let bulbFrame = 0;
+        function animateBulbs() {
+            const bulbs = document.querySelectorAll('.bulb');
+            bulbs.forEach((b, i) => {
+                const on = (i + bulbFrame) % 3 === 0;
+                b.classList.toggle('off', !on);
+            });
+            bulbFrame++;
+        }
+        setInterval(animateBulbs, 300);
+
+        // ===== 浮动粒子 =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle' + (i % 4 === 0 ? ' blue' : '');
+                p.style.left = Math.random() * 100 + '%';
+                p.style.width = (2 + Math.random() * 4) + 'px';
+                p.style.height = p.style.width;
+                p.style.animationDuration = (6 + Math.random() * 10) + 's';
+                p.style.animationDelay = Math.random() * 8 + 's';
+                container.appendChild(p);
+            }
+        }
+
+        // ===== 礼花效果 =====
+        function launchConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#6AA0D8', '#D4A853', '#4A90D8', '#96BEEB', '#5A9AD0', '#E8C878', '#80C0F0'];
+            for (let i = 0; i < 60; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + '%';
+                c.style.top = '-10px';
+                c.style.width = (5 + Math.random() * 8) + 'px';
+                c.style.height = (5 + Math.random() * 8) + 'px';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                c.style.animation = `confettiFall ${2 + Math.random() * 3}s linear ${Math.random() * 0.5}s forwards`;
+                container.appendChild(c);
+                setTimeout(() => c.remove(), 5000);
+            }
+        }
+
+        // ===== 验证码 =====
+        function sendCode() {
+            const phone = document.getElementById('phoneInput').value;
+            const btn = document.getElementById('sendCodeBtn');
+            if (!/^1[3-9]\d{9}$/.test(phone)) { alert('请输入正确的手机号'); return; }
+            let count = 60;
+            btn.disabled = true;
+            btn.textContent = count + 's';
+            const timer = setInterval(() => {
+                count--;
+                btn.textContent = count + 's';
+                if (count <= 0) { clearInterval(timer); btn.disabled = false; btn.textContent = '发送验证码'; }
+            }, 1000);
+            setTimeout(() => alert('验证码已发送：888888'), 500);
+        }
+
+        // ===== 提交手机号 =====
+        function submitPhone() {
+            const phone = document.getElementById('phoneInput').value;
+            const code = document.getElementById('codeInput').value;
+            const agree = document.getElementById('agreeCheck').checked;
+            if (!/^1[3-9]\d{9}$/.test(phone)) { alert('请输入正确的手机号'); return; }
+            if (!/^\d{6}$/.test(code)) { alert('请输入6位验证码'); return; }
+            if (!agree) { alert('请阅读并同意活动规则'); return; }
+
+            document.getElementById('formSection').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('wheelSection').classList.add('visible');
+                setTimeout(() => {
+                    document.getElementById('wheelSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }, 300);
+        }
+
+        // ===== 转盘抽奖 =====
+        let isSpinning = false;
+        let hasSpun = false; // 是否已转过
+        let currentRotation = 0;
+
+        // ===== 音效系统（Web Audio API） =====
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTick(pitch) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            const freq = pitch || 800;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.5, audioCtx.currentTime + 0.05);
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.06);
+        }
+
+        function playWinSound() {
+            const notes = [523, 659, 784, 1047];
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.15);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.15);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.15 + 0.4);
+                osc.start(audioCtx.currentTime + i * 0.15);
+                osc.stop(audioCtx.currentTime + i * 0.15 + 0.4);
+            });
+        }
+
+        function playLoseSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        // ===== 减速滴答声系统 =====
+        let tickTimer = null;
+        let spinStartTime = 0;
+        const SPIN_DURATION = 5000;
+
+        function startDeceleratingTick() {
+            spinStartTime = Date.now();
+            scheduleTick();
+        }
+
+        function scheduleTick() {
+            if (!isSpinning) return;
+
+            const elapsed = Date.now() - spinStartTime;
+            const progress = Math.min(elapsed / SPIN_DURATION, 1);
+
+            // 播放滴答声（音调随减速逐渐降低）
+            const pitch = 900 - progress * 400; // 900Hz → 500Hz
+            playTick(pitch);
+
+            // 减速曲线：延迟从 60ms 逐渐增大到 350ms
+            // 使用 ease-out 二次曲线模拟物理减速
+            const delay = 60 + Math.pow(progress, 2.5) * 350;
+
+            if (progress < 0.98) {
+                tickTimer = setTimeout(scheduleTick, delay);
+            }
+        }
+
+        function stopTicking() {
+            if (tickTimer) { clearTimeout(tickTimer); tickTimer = null; }
+        }
+
+        function spinWheel() {
+            if (isSpinning || hasSpun) return;
+            isSpinning = true;
+            hasSpun = true;
+
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const wheel = document.getElementById('wheelCanvas');
+            const center = document.getElementById('wheelCenter');
+            center.classList.add('disabled');
+            center.innerHTML = '<div>抽奖</div><div>中...</div>';
+
+            const prizeIndex = Math.floor(Math.random() * 10);
+            const sectorAngle = prizeIndex * SECTOR;
+            const extraSpins = 5 + Math.floor(Math.random() * 3);
+            const targetRotation = currentRotation + extraSpins * 360 + (360 - sectorAngle - SECTOR / 2);
+
+            // 启动减速滴答声
+            startDeceleratingTick();
+
+            wheel.style.transform = `rotate(${targetRotation}deg)`;
+            currentRotation = targetRotation;
+
+            setTimeout(() => {
+                isSpinning = false;
+                stopTicking();
+                // 最后一声沉稳的"咔"
+                playTick(300);
+
+                const prize = prizes[prizeIndex];
+                setTimeout(() => {
+                    showModal(prize);
+                    if (prize.name !== '谢谢参与') {
+                        launchConfetti();
+                        playWinSound();
+                    } else {
+                        playLoseSound();
+                    }
+                }, 300);
+
+                center.innerHTML = '<div>已</div><div>抽奖</div>';
+                center.style.background = 'linear-gradient(145deg, #888, #666)';
+                center.style.border = '4px solid #999';
+                center.style.cursor = 'not-allowed';
+                center.style.animation = 'none';
+            }, 5200);
+        }
+
+        // ===== 弹窗 =====
+        function showModal(prize) {
+            const modalImg = document.getElementById('modalImg');
+            const modalIcon = document.getElementById('modalIcon');
+
+            if (prize.img) {
+                modalImg.innerHTML = `<img src="${prize.img}" alt="${prize.name}">`;
+                modalImg.style.display = 'block';
+                modalIcon.style.display = 'none';
+            } else {
+                modalImg.innerHTML = '';
+                modalImg.style.display = 'none';
+                modalIcon.style.display = 'block';
+                modalIcon.textContent = prize.icon;
+            }
+
+            document.getElementById('modalTitle').textContent = (!prize.label || prize.name === '谢谢参与') ? '谢谢参与' : '恭喜中奖！';
+            document.getElementById('modalText').textContent = prize.desc;
+            document.getElementById('modal').classList.add('visible');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('visible');
+        }
+
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ===== 初始化 =====
+        preloadImages();
+        drawWheel();
+        createBulbs();
+        createParticles();
+    </script>
+</body>
+</html>
